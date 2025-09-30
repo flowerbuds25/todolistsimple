@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>To-Do List</title>
+
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      padding-top: 50px;
+    }
+
+    #app {
+      background: #fff;
+      padding: 20px;
+      width: 300px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      border-radius: 8px;
+    }
+
+    h2 {
+      text-align: center;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      box-sizing: border-box;
+      margin-bottom: 10px;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      padding: 10px;
+      margin-bottom: 5px;
+      background: #eee;
+      border-radius: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    li.done {
+      text-decoration: line-through;
+      color: gray;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 5px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 4px;
+    }
+
+    .done-btn {
+      background: #4caf50;
+      color: white;
+    }
+
+    .delete-btn {
+      background: #f44336;
+      color: white;
+    }
+
+
+    #filters {
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+#filters button {
+  margin: 0 5px;
+  padding: 5px 10px;
+  border: none;
+  background: #ddd;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+#filters button.active {
+  background: #2196f3;
+  color: white;
+}
+
+  </style>
+</head>
+
+
+
+<body>
+  <div id="app">
+    <h2>📝 To-Do List</h2>
+    <input type="text" id="taskInput" placeholder="Add a new task..." />
+    <ul id="taskList"></ul>
+  </div>
+
+  <div id="filters">
+  <button onclick="setFilter('all')">All</button>
+  <button onclick="setFilter('done')">Done</button>
+  <button onclick="setFilter('notDone')">Not Done</button>
+</div>
+
+
+  <script>
+    const taskInput = document.getElementById('taskInput');
+    const taskList = document.getElementById('taskList');
+
+    let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+    function saveTasks() {
+      localStorage.setItem('tasks', JSON.stringify(tasks));
+    }
+
+   function renderTasks() {
+  taskList.innerHTML = '';
+  tasks.forEach((task, index) => {
+    const show =
+      currentFilter === 'all' ||
+      (currentFilter === 'done' && task.done) ||
+      (currentFilter === 'notDone' && !task.done);
+
+    if (!show) return;
+
+    const li = document.createElement('li');
+    li.className = task.done ? 'done' : '';
+    li.innerHTML = `
+      ${task.text}
+      <div class="buttons">
+        <button class="done-btn" onclick="toggleDone(${index})">✔</button>
+        <button class="delete-btn" onclick="deleteTask(${index})">✖</button>
+      </div>
+    `;
+    taskList.appendChild(li);
+  });
+}
+
+
+    function addTask(text) {
+      if (text.trim() === '') return;
+      tasks.push({ text, done: false });
+      saveTasks();
+      renderTasks();
+      taskInput.value = '';
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      saveTasks();
+      renderTasks();
+    }
+
+    function toggleDone(index) {
+      tasks[index].done = !tasks[index].done;
+      saveTasks();
+      renderTasks();
+    }
+
+    taskInput.addEventListener('keypress', function (e) {
+      if (e.key === 'Enter') {
+        addTask(taskInput.value);
+      }
+    });
+let currentFilter = 'all';
+
+function setFilter(filter) {
+  currentFilter = filter;
+  updateFilterButtons();
+  renderTasks();
+}
+
+function updateFilterButtons() {
+  document.querySelectorAll('#filters button').forEach(btn => {
+    btn.classList.remove('active');
+    if (btn.textContent.toLowerCase().includes(currentFilter.toLowerCase())) {
+      btn.classList.add('active');
+    }
+  });
+}
+
+    renderTasks();
+  </script>
+</body>
+</html>
